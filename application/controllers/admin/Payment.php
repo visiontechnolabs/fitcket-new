@@ -24,7 +24,7 @@ class Payment extends Admin_Controller
     }
     public function payouts_list()
     {
-        $limit = $this->input->post('limit') ?? 5;
+        $limit = $this->input->post('limit') ?? 10;
         $offset = $this->input->post('offset') ?? 0;
 
         // Fetch payouts with provider details (all providers, no restriction)

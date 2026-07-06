@@ -13,7 +13,6 @@ class Profile extends Provider_Controller
     {
 
         parent::__construct();
-
     }
 
 
@@ -27,9 +26,9 @@ class Profile extends Provider_Controller
             'categories',
             ['isActive' => 1, 'parent_id' => null]
         );
-    // echo "<pre>";
-    // print_r( $data['categories']);
-    // die;
+        // echo "<pre>";
+        // print_r( $data['categories']);
+        // die;
 
 
         $data['city'] = $this->general_model->getAll('cities', ['isActive' => 1]);
@@ -44,17 +43,14 @@ class Profile extends Provider_Controller
 
 
 
-// echo "H";
-// die;
+        // echo "H";
+        // die;
 
         $this->load->view('provider/header');
 
         $this->load->view('provider/profile_form', $data);
 
         $this->load->view('provider/footer');
-
-
-
     }
 
     public function get_subcategories()
@@ -77,6 +73,7 @@ class Profile extends Provider_Controller
         $input = $this->input->post();
 
         $provider_id = trim($input['id']);
+        $full_name = trim(($input['first_name'] ?? '') . ' ' . ($input['last_name'] ?? ''));
 
         $profile_image = null;
 
@@ -107,13 +104,10 @@ class Profile extends Provider_Controller
                 $uploadData = $this->upload->data();
 
                 $profile_image = 'uploads/profile/' . $uploadData['file_name'];
-
             } else {
 
                 log_message('error', 'Profile image upload failed: ' . $this->upload->display_errors('', ''));
-
             }
-
         }
 
 
@@ -121,43 +115,45 @@ class Profile extends Provider_Controller
         // Build provider data
 
         $address = trim($input['address']);
+        $latitude = !empty($input['latitude']) ? trim($input['latitude']) : null;
+        $longitude = !empty($input['longitude']) ? trim($input['longitude']) : null;
 
+        if (empty($latitude) || empty($longitude)) {
+            $temp_address = $address;
+            while (!empty($temp_address)) {
+                $ch = curl_init();
+                curl_setopt($ch, CURLOPT_URL, "https://nominatim.openstreetmap.org/search?format=json&q=" . urlencode($temp_address));
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+                curl_setopt($ch, CURLOPT_USERAGENT, 'FitTicketApp/1.0 (support@fitticket.com)');
+                $response = curl_exec($ch);
+                curl_close($ch);
 
+                if ($response) {
+                    $data = json_decode($response, true);
+                    if (!empty($data)) {
+                        $latitude = $data[0]['lat'];
+                        $longitude = $data[0]['lon'];
+                        break;
+                    }
+                }
 
-        // Call OpenStreetMap API to get lat/lng
-
-        $ch = curl_init();
-
-        curl_setopt($ch, CURLOPT_URL, "https://nominatim.openstreetmap.org/search?format=json&q=" . urlencode($address));
-
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-
-        curl_setopt($ch, CURLOPT_USERAGENT, 'FitTicketApp/1.0 (support@fitticket.com)');
-
-        $response = curl_exec($ch);
-
-        curl_close($ch);
-
-
-
-        $latitude = null;
-
-        $longitude = null;
-
-
-
-        if ($response) {
-
-            $data = json_decode($response, true);
-
-            if (!empty($data)) {
-
-                $latitude = $data[0]['lat'];
-
-                $longitude = $data[0]['lon'];
-
+                if (strpos($temp_address, ',') !== false) {
+                    $parts = explode(',', $temp_address);
+                    array_shift($parts);
+                    $temp_address = trim(implode(',', $parts));
+                } else {
+                    break;
+                }
             }
 
+            // If geocoding still fails, retain existing coordinates
+            if (empty($latitude) || empty($longitude)) {
+                $existing_provider = $this->general_model->getOne('provider', array('provider_id' => $provider_id));
+                if ($existing_provider) {
+                    $latitude = $existing_provider->latitude;
+                    $longitude = $existing_provider->longitude;
+                }
+            }
         }
 
 
@@ -173,8 +169,8 @@ class Profile extends Provider_Controller
 
             'city' => isset($input['availability']) ? implode(',', $input['availability']) : '',
             'language' => isset($input['language']) ? implode(',', $input['language']) : '',
-            'service_type' => $input['service_type'] ,
-            'exp' => $input['exp'] ,
+            'service_type' => $input['service_type'],
+            'exp' => $input['exp'],
 
 
 
@@ -204,7 +200,6 @@ class Profile extends Provider_Controller
         if ($profile_image) {
 
             $providerData['profile_image'] = $profile_image;
-
         }
 
 
@@ -219,12 +214,17 @@ class Profile extends Provider_Controller
 
                 $providerData
             );
-
         } else {
 
             $this->general_model->insert('provider', $providerData);
-
         }
+
+        $this->general_model->update('users', ['id' => $provider_id], [
+            'name' => $full_name,
+            'gym_name' => $input['gym_name'] ?? '',
+            'email' => $input['email'] ?? '',
+            'mobile' => $input['mobile'] ?? '',
+        ]);
 
 
 
@@ -243,19 +243,14 @@ class Profile extends Provider_Controller
                 $tags = array_map(function ($tag) {
 
                     return ['value' => trim($tag['value'])];
-
                 }, $decoded);
-
             } else {
 
                 $tags = array_map(function ($tag) {
 
                     return ['value' => trim($tag)];
-
                 }, explode(',', $input['expertise_tags']));
-
             }
-
         }
 
 
@@ -281,9 +276,7 @@ class Profile extends Provider_Controller
                     'created_on' => date('Y-m-d')
 
                 ]);
-
             }
-
         }
 
 
@@ -291,7 +284,6 @@ class Profile extends Provider_Controller
         // Return response
 
         echo json_encode(['status' => 'success', 'message' => 'Profile saved successfully!']);
-
     }
 
 
@@ -316,7 +308,6 @@ class Profile extends Provider_Controller
         $this->load->view('provider/bank_form', $data);
 
         $this->load->view('provider/footer');
-
     }
 
     public function saveBankDetails()
@@ -347,7 +338,6 @@ class Profile extends Provider_Controller
             echo json_encode(['status' => 'error', 'message' => 'All required fields must be filled.']);
 
             return;
-
         }
 
 
@@ -387,7 +377,6 @@ class Profile extends Provider_Controller
             $this->db->update('provider_bank_details', $data);
 
             echo json_encode(['status' => 'success', 'message' => 'Bank details updated successfully!']);
-
         } else {
 
             // Insert
@@ -395,240 +384,282 @@ class Profile extends Provider_Controller
             $this->db->insert('provider_bank_details', $data);
 
             echo json_encode(['status' => 'success', 'message' => 'Bank details saved successfully!']);
-
-        }
-
-    }
-
-
-public function image(){
-    $this->load->view('provider/header');
-    $this->load->view('provider/gallery_view');
-    $this->load->view('provider/footer');
-
-}
-public function add_image(){
-    $this->load->view('provider/header');
-    $this->load->view('provider/gallery_form');
-    $this->load->view('provider/footer');
-
-}
-public function fetch_gallery()
-{
-    $page = $this->input->post('page') ?? 1;
-    $search = $this->input->post('search') ?? '';
-
-    $limit = 5;
-    $offset = ($page - 1) * $limit;
-
-    // $this->db->like('title', $search);
-    $this->db->limit($limit, $offset);
-    $query = $this->db->get('gym_gallery');
-    $data = $query->result();
-
-    // $this->db->like('title', $search);
-    $total = $this->db->count_all_results('gym_gallery', FALSE);
-
-    echo json_encode([
-        'data' => $data,
-        'total' => $total,
-        'limit' => $limit,
-        'page' => $page
-    ]);
-}
-
-public function delete_image()
-{
-    $id = $this->input->post('id');
-    $image = $this->db->get_where('gym_gallery', ['id' => $id])->row();
-
-    if ($image) {
-        @unlink('./uploads/gallery/' . $image->image);
-        $this->db->delete('gym_gallery', ['id' => $id]);
-        echo json_encode(['status' => true]);
-    } else {
-        echo json_encode(['status' => false]);
-    }
-}
-
-public function upload_gallery_images()
-{
-    $provider_id = $this->provider['id'];
-
-    if (empty($_FILES['gallery_images']['name'][0])) {
-        echo json_encode(['status' => 'error', 'message' => 'No images selected.']);
-        return;
-    }
-
-    $upload_path = './uploads/gym_gallery/';
-    if (!is_dir($upload_path)) {
-        mkdir($upload_path, 0777, true);
-    }
-
-    $uploaded_files = [];
-    $this->load->library('upload');
-
-    foreach ($_FILES['gallery_images']['name'] as $key => $filename) {
-        $_FILES['file']['name'] = $_FILES['gallery_images']['name'][$key];
-        $_FILES['file']['type'] = $_FILES['gallery_images']['type'][$key];
-        $_FILES['file']['tmp_name'] = $_FILES['gallery_images']['tmp_name'][$key];
-        $_FILES['file']['error'] = $_FILES['gallery_images']['error'][$key];
-        $_FILES['file']['size'] = $_FILES['gallery_images']['size'][$key];
-
-        $config['upload_path'] = $upload_path;
-        $config['allowed_types'] = 'jpg|jpeg|png';
-        $config['file_name'] = 'gallery_' . time() . '_' . rand(1000, 9999);
-
-        $this->upload->initialize($config);
-
-        if ($this->upload->do_upload('file')) {
-            $upload_data = $this->upload->data();
-            $image_path = 'uploads/gym_gallery/' . $upload_data['file_name'];
-
-            $insert_data = [
-                'provider_id' => $provider_id,
-                'image'       => $image_path,
-                'status'      => 1,
-                'created_on'  => date('Y-m-d H:i:s')
-            ];
-            $this->db->insert('gym_gallery', $insert_data);
-            $uploaded_files[] = $image_path;
         }
     }
 
-    if (count($uploaded_files) > 0) {
+
+    public function image()
+    {
+        $this->load->view('provider/header');
+        $this->load->view('provider/gallery_view');
+        $this->load->view('provider/footer');
+    }
+    public function add_image()
+    {
+        $this->load->view('provider/header');
+        $this->load->view('provider/gallery_form');
+        $this->load->view('provider/footer');
+    }
+    public function fetch_gallery()
+    {
+        $page = $this->input->post('page') ?? 1;
+        $search = $this->input->post('search') ?? '';
+
+        $limit = 5;
+        $offset = ($page - 1) * $limit;
+
+        // $this->db->like('title', $search);
+        $this->db->limit($limit, $offset);
+        $query = $this->db->get('gym_gallery');
+        $data = $query->result();
+
+        // $this->db->like('title', $search);
+        $total = $this->db->count_all_results('gym_gallery', FALSE);
+
         echo json_encode([
-            'status' => 'success',
-            'message' => 'Images uploaded successfully!',
-            'files' => $uploaded_files
+            'data' => $data,
+            'total' => $total,
+            'limit' => $limit,
+            'page' => $page
         ]);
-    } else {
-        echo json_encode(['status' => 'error', 'message' => 'No valid images uploaded.']);
     }
-}
 
-public function certification()
-{
-    $provider_id = $this->provider['id'];
+    public function delete_image()
+    {
+        $id = $this->input->post('id');
+        $image = $this->db->get_where('gym_gallery', ['id' => $id])->row();
 
-    // Fetch certifications
-    $certifications = $this->db
-        ->where('provider_id', $provider_id)
-        ->where('is_active', 1)
-        ->order_by('id', 'DESC')
-        ->get('certifications')
-        ->result();
+        if ($image) {
+            @unlink('./uploads/gallery/' . $image->image);
+            $this->db->delete('gym_gallery', ['id' => $id]);
+            echo json_encode(['status' => true]);
+        } else {
+            echo json_encode(['status' => false]);
+        }
+    }
 
-    $data['certifications'] = $certifications;
+    public function upload_gallery_images()
+    {
+        $provider_id = $this->provider['id'];
 
-    $this->load->view('provider/header');
-    $this->load->view('provider/certificate_view', $data);
-    $this->load->view('provider/footer');
-}
+        if (empty($_FILES['gallery_images']['name'][0])) {
+            echo json_encode(['status' => 'error', 'message' => 'No images selected.']);
+            return;
+        }
 
-public function save_certificate()
-{
-    header('Content-Type: application/json');
+        $upload_path = './uploads/gym_gallery/';
+        if (!is_dir($upload_path)) {
+            mkdir($upload_path, 0777, true);
+        }
 
-    $provider_id = $this->provider['id'];;
-    $title       = trim($this->input->post('title'));
+        $uploaded_files = [];
+        $this->load->library('upload');
 
-    // 🔒 Backend Validation
-    if (!$provider_id || !$title) {
+        foreach ($_FILES['gallery_images']['name'] as $key => $filename) {
+            $_FILES['file']['name'] = $_FILES['gallery_images']['name'][$key];
+            $_FILES['file']['type'] = $_FILES['gallery_images']['type'][$key];
+            $_FILES['file']['tmp_name'] = $_FILES['gallery_images']['tmp_name'][$key];
+            $_FILES['file']['error'] = $_FILES['gallery_images']['error'][$key];
+            $_FILES['file']['size'] = $_FILES['gallery_images']['size'][$key];
+
+            $config['upload_path'] = $upload_path;
+            $config['allowed_types'] = 'jpg|jpeg|png';
+            $config['file_name'] = 'gallery_' . time() . '_' . rand(1000, 9999);
+
+            $this->upload->initialize($config);
+
+            if ($this->upload->do_upload('file')) {
+                $upload_data = $this->upload->data();
+                $image_path = 'uploads/gym_gallery/' . $upload_data['file_name'];
+
+                $insert_data = [
+                    'provider_id' => $provider_id,
+                    'image'       => $image_path,
+                    'status'      => 1,
+                    'created_on'  => date('Y-m-d H:i:s')
+                ];
+                $this->db->insert('gym_gallery', $insert_data);
+                $uploaded_files[] = $image_path;
+            }
+        }
+
+        if (count($uploaded_files) > 0) {
+            echo json_encode([
+                'status' => 'success',
+                'message' => 'Images uploaded successfully!',
+                'files' => $uploaded_files
+            ]);
+        } else {
+            echo json_encode(['status' => 'error', 'message' => 'No valid images uploaded.']);
+        }
+    }
+
+    public function certification()
+    {
+        $provider_id = $this->provider['id'];
+
+        // Fetch certifications
+        $certifications = $this->db
+            ->where('provider_id', $provider_id)
+            ->where('is_active', 1)
+            ->order_by('id', 'DESC')
+            ->get('certifications')
+            ->result();
+
+        $data['certifications'] = $certifications;
+
+        $this->load->view('provider/header');
+        $this->load->view('provider/certificate_view', $data);
+        $this->load->view('provider/footer');
+    }
+
+    public function save_certificate()
+    {
+        header('Content-Type: application/json');
+
+        $provider_id = $this->provider['id'];;
+        $title       = trim($this->input->post('title'));
+
+        // 🔒 Backend Validation
+        if (!$provider_id || !$title) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'All fields are required'
+            ]);
+            return;
+        }
+
+        if (empty($_FILES['certificate']['name'])) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Certificate file is required'
+            ]);
+            return;
+        }
+
+        // Upload Config
+        $config['upload_path']   = './uploads/certificates/';
+        $config['allowed_types'] = 'jpg|jpeg|png|pdf';
+        $config['max_size']      = 2048;
+        $config['encrypt_name']  = true;
+
+        $this->load->library('upload', $config);
+
+        if (!$this->upload->do_upload('certificate')) {
+            echo json_encode([
+                'status' => false,
+                'message' => $this->upload->display_errors('', '')
+            ]);
+            return;
+        }
+
+        $fileData = $this->upload->data();
+        $imagePath = 'uploads/certificates/' . $fileData['file_name'];
+
+        // Insert Data
+        $insert = [
+            'provider_id' => $provider_id,
+            'title'       => $title,
+            'image_path'  => $imagePath,
+            'is_active'   => 1,
+            'created_on'  => date('Y-m-d H:i:s')
+        ];
+
+        $this->db->insert('certifications', $insert);
+
         echo json_encode([
-            'status' => false,
-            'message' => 'All fields are required'
+            'status' => true,
+            'message' => 'Certification added successfully'
         ]);
-        return;
     }
+    public function delete_certificate()
+    {
+        header('Content-Type: application/json');
 
-    if (empty($_FILES['certificate']['name'])) {
+        $id = $this->input->post('id');
+        $provider_id = $this->provider['id'];
+
+        if (!$id) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Invalid request'
+            ]);
+            return;
+        }
+
+        // Verify ownership
+        $cert = $this->db
+            ->where('id', $id)
+            ->where('provider_id', $provider_id)
+            ->get('certifications')
+            ->row();
+
+        if (!$cert) {
+            echo json_encode([
+                'status' => false,
+                'message' => 'Certification not found'
+            ]);
+            return;
+        }
+
+        // Delete file
+        if (file_exists(FCPATH . $cert->image_path)) {
+            unlink(FCPATH . $cert->image_path);
+        }
+
+        // Delete DB record
+        $this->db->where('id', $id)->delete('certifications');
+
         echo json_encode([
-            'status' => false,
-            'message' => 'Certificate file is required'
+            'status' => true,
+            'message' => 'Certification deleted successfully'
         ]);
-        return;
     }
 
-    // Upload Config
-    $config['upload_path']   = './uploads/certificates/';
-    $config['allowed_types'] = 'jpg|jpeg|png|pdf';
-    $config['max_size']      = 2048;
-    $config['encrypt_name']  = true;
+    public function add_city_ajax()
+    {
+        header('Content-Type: application/json');
 
-    $this->load->library('upload', $config);
+        $state = $this->input->post('state');
+        $city = $this->input->post('city');
 
-    if (!$this->upload->do_upload('certificate')) {
+        if (empty($state) || empty($city)) {
+            echo json_encode([
+                'success' => false,
+                'message' => 'State and City are required'
+            ]);
+            return;
+        }
+
+        $exist = $this->general_model->getOne('cities', [
+            'state' => $state,
+            'city'  => $city
+        ]);
+
+        if ($exist) {
+            if ($exist->isActive == 0) {
+                $this->general_model->update('cities', ['id' => $exist->id], ['isActive' => 1]);
+            }
+            echo json_encode([
+                'success' => true,
+                'city' => $exist->city
+            ]);
+            return;
+        }
+
+        $data = [
+            'state'      => $state,
+            'city'       => $city,
+            'isActive'   => 1,
+            'created_on' => date('Y-m-d H:i:s')
+        ];
+
+        $this->general_model->insert('cities', $data);
+        $insert_id = $this->db->insert_id();
+
         echo json_encode([
-            'status' => false,
-            'message' => $this->upload->display_errors('', '')
+            'success' => (bool) $insert_id,
+            'city' => $city
         ]);
-        return;
     }
-
-    $fileData = $this->upload->data();
-    $imagePath = 'uploads/certificates/' . $fileData['file_name'];
-
-    // Insert Data
-    $insert = [
-        'provider_id' => $provider_id,
-        'title'       => $title,
-        'image_path'  => $imagePath,
-        'is_active'   => 1,
-        'created_on'  => date('Y-m-d H:i:s')
-    ];
-
-    $this->db->insert('certifications', $insert);
-
-    echo json_encode([
-        'status' => true,
-        'message' => 'Certification added successfully'
-    ]);
-}
-public function delete_certificate()
-{
-    header('Content-Type: application/json');
-
-    $id = $this->input->post('id');
-    $provider_id = $this->provider['id'];
-
-    if (!$id) {
-        echo json_encode([
-            'status' => false,
-            'message' => 'Invalid request'
-        ]);
-        return;
-    }
-
-    // Verify ownership
-    $cert = $this->db
-        ->where('id', $id)
-        ->where('provider_id', $provider_id)
-        ->get('certifications')
-        ->row();
-
-    if (!$cert) {
-        echo json_encode([
-            'status' => false,
-            'message' => 'Certification not found'
-        ]);
-        return;
-    }
-
-    // Delete file
-    if (file_exists(FCPATH . $cert->image_path)) {
-        unlink(FCPATH . $cert->image_path);
-    }
-
-    // Delete DB record
-    $this->db->where('id', $id)->delete('certifications');
-
-    echo json_encode([
-        'status' => true,
-        'message' => 'Certification deleted successfully'
-    ]);
-}
-
-
-
 }

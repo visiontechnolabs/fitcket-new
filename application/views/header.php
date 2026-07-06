@@ -12,8 +12,9 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -32,12 +33,47 @@
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      font-family: 'Poppins', sans-serif !important;
+    }
+
+    /* Restore icon font families overridden by universal Poppins rule */
+    .fa,
+    .fas,
+    .far,
+    .fab,
+    .fa-solid,
+    .fa-regular,
+    .fa-brands {
+      font-family: 'Font Awesome 6 Free' !important;
+    }
+
+    .fa-brands {
+      font-family: 'Font Awesome 6 Brands' !important;
+    }
+
+    .bx,
+    [class^="bx-"],
+    [class*=" bx-"] {
+      font-family: 'boxicons' !important;
+    }
+
+    .bi,
+    [class^="bi-"],
+    [class*=" bi-"] {
+      font-family: 'bootstrap-icons' !important;
+    }
+
+    html,
+    body {
+      overflow-x: hidden !important;
+      width: 100% !important;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Poppins', sans-serif !important;
       line-height: 1.6;
-      overflow-x: hidden;
     }
 
     /* Enhanced Top Bar */
@@ -58,13 +94,18 @@
       left: -100%;
       width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
       animation: shimmer 3s infinite;
     }
 
     @keyframes shimmer {
-      0% { left: -100%; }
-      100% { left: 100%; }
+      0% {
+        left: -100%;
+      }
+
+      100% {
+        left: 100%;
+      }
     }
 
     .top-bar .container {
@@ -83,14 +124,14 @@
       transition: all 0.3s ease;
       padding: 8px 16px;
       border-radius: 25px;
-      background: rgba(255,255,255,0.1);
+      background: rgba(255, 255, 255, 0.1);
       backdrop-filter: blur(10px);
     }
 
     .top-bar a:hover {
-      background: rgba(255,255,255,0.2);
+      background: rgba(255, 255, 255, 0.2);
       transform: translateY(-1px);
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     }
 
     .top-bar a i {
@@ -124,40 +165,36 @@
 
     /* Enhanced Navigation Links */
     .navbar-nav .nav-link {
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-dark) !important;
-      padding: 12px 18px !important;
-      margin: 0 3px;
+      padding: 8px 12px !important;
+      margin: 0 1px;
       border-radius: 25px;
       transition: all 0.3s ease;
       position: relative;
       overflow: hidden;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
     }
 
     .navbar-nav .nav-link::before {
-      content: '';
-      position: absolute;
-      bottom: 5px;
-      left: 50%;
-      width: 0;
-      height: 3px;
-      background: var(--gradient-primary);
-      transition: all 0.3s ease;
-      transform: translateX(-50%);
-      border-radius: 2px;
+      display: none !important;
+      /* Hide underline to keep pill design clean */
     }
 
     .navbar-nav .nav-link:hover,
     .navbar-nav .nav-link.active {
       color: var(--primary-color) !important;
-      background: rgba(111, 66, 193, 0.08);
-      transform: translateY(-2px);
+      background: rgba(111, 66, 193, 0.08) !important;
+      transform: none !important;
+      /* Remove jumpy vertical transform */
     }
 
-    .navbar-nav .nav-link:hover::before,
-    .navbar-nav .nav-link.active::before {
-      width: 60%;
+    @media (min-width: 1200px) {
+      .navbar-nav .nav-link {
+        padding: 8px 14px !important;
+        font-size: 0.92rem;
+        margin: 0 2px;
+      }
     }
 
     /* Enhanced Cart Icon */
@@ -220,12 +257,15 @@
     }
 
     @keyframes pulse {
-      0%, 100% { 
-        transform: scale(1); 
+
+      0%,
+      100% {
+        transform: scale(1);
         box-shadow: 0 3px 12px rgba(255, 107, 107, 0.5);
       }
-      50% { 
-        transform: scale(1.15); 
+
+      50% {
+        transform: scale(1.15);
         box-shadow: 0 5px 20px rgba(255, 107, 107, 0.7);
       }
     }
@@ -291,13 +331,13 @@
 
     /* Enhanced Offcanvas */
     .offcanvas {
-      width: 300px !important;
+      width: 260px !important;
     }
 
     .offcanvas-header {
       background: var(--gradient-primary);
       color: #fff;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       padding: 20px;
     }
 
@@ -318,8 +358,8 @@
     }
 
     .offcanvas .nav-link {
-      padding: 14px 18px !important;
-      margin: 6px 0 !important;
+      padding: 10px 16px !important;
+      margin: 3px 0 !important;
       border-radius: 12px !important;
       color: var(--text-dark) !important;
       font-weight: 500 !important;
@@ -350,7 +390,8 @@
       background: rgba(255, 255, 255, 0.98);
       border-top: 1px solid rgba(111, 66, 193, 0.15);
       box-shadow: 0 -5px 30px rgba(111, 66, 193, 0.15);
-      display: none; /* Hidden by default */
+      display: none;
+      /* Hidden by default */
       justify-content: space-around;
       align-items: center;
       padding: 8px 5px max(8px, env(safe-area-inset-bottom));
@@ -399,7 +440,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
     .mobile-bottom-menu a span {
@@ -441,6 +482,7 @@
         opacity: 0;
         transform: translateY(-10px);
       }
+
       to {
         opacity: 1;
         transform: translateY(0);
@@ -474,7 +516,7 @@
     /* ==============================================
        RESPONSIVE BREAKPOINTS - FIXED TABLET VIEW
        ============================================== */
-    
+
     /* Mobile: 0px - 767px (Show bottom menu) */
     @media (max-width: 767px) {
       .top-bar {
@@ -490,28 +532,49 @@
       }
 
       .navbar-brand img {
-        width: 85px !important;
         height: 42px !important;
+        width: auto !important;
+        object-fit: contain !important;
       }
 
       .cart-icon a {
-        padding: 10px;
+        width: 40px !important;
+        height: 40px !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
 
       .cart-icon a i {
-        font-size: 18px !important;
+        font-size: 20px !important;
       }
 
       .cart-badge {
-        top: 0;
-        right: 0;
+        top: -4px !important;
+        right: -4px !important;
         min-width: 16px;
         height: 16px;
         font-size: 0.65rem;
       }
 
+      .mobile-menu-btn {
+        width: 40px !important;
+        height: 40px !important;
+        padding: 0 !important;
+        border-radius: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+
+      .mobile-menu-btn i {
+        font-size: 20px !important;
+      }
+
       body {
-        padding-bottom: 80px; /* Space for bottom menu */
+        padding-bottom: 80px;
+        /* Space for bottom menu */
       }
     }
 
@@ -543,12 +606,18 @@
       }
 
       .navbar-brand img {
-        width: 95px !important;
         height: 48px !important;
+        width: auto !important;
+        object-fit: contain !important;
       }
 
       .cart-icon a {
-        padding: 14px;
+        width: 44px !important;
+        height: 44px !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
 
       .cart-icon a i {
@@ -556,23 +625,30 @@
       }
 
       .cart-badge {
-        top: 4px;
-        right: 4px;
+        top: -4px !important;
+        right: -4px !important;
         min-width: 20px;
         height: 20px;
         font-size: 0.75rem;
       }
 
       body {
-        padding-bottom: 90px; /* Space for bottom menu */
+        padding-bottom: 90px;
+        /* Space for bottom menu */
       }
 
       .mobile-menu-btn {
-        padding: 12px 16px !important;
+        width: 44px !important;
+        height: 44px !important;
+        padding: 0 !important;
+        border-radius: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
 
       .mobile-menu-btn i {
-        font-size: 1.2rem;
+        font-size: 22px !important;
       }
     }
 
@@ -596,8 +672,9 @@
       }
 
       .navbar-brand img {
-        width: 100px;
-        height: 50px;
+        height: 50px !important;
+        width: auto !important;
+        object-fit: contain !important;
       }
 
       body {
@@ -608,8 +685,9 @@
     /* Small Mobile: under 480px */
     @media (max-width: 480px) {
       .navbar-brand img {
-        width: 75px !important;
         height: 38px !important;
+        width: auto !important;
+        object-fit: contain !important;
       }
 
       .mobile-bottom-menu a {
@@ -631,15 +709,35 @@
       }
 
       .cart-icon a {
-        padding: 8px;
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
 
       .cart-icon a i {
-        font-size: 16px !important;
+        font-size: 18px !important;
+      }
+
+      .cart-badge {
+        top: -4px !important;
+        right: -4px !important;
       }
 
       .mobile-menu-btn {
-        padding: 8px 12px !important;
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        border-radius: 10px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+
+      .mobile-menu-btn i {
+        font-size: 18px !important;
       }
 
       .form-control {
@@ -663,8 +761,9 @@
       }
 
       .navbar-brand img {
-        width: 65px !important;
         height: 32px !important;
+        width: auto !important;
+        object-fit: contain !important;
       }
     }
 
@@ -865,10 +964,36 @@
       scroll-behavior: smooth;
     }
 
-    /* Selection color */
-    ::selection {
-      background: rgba(111, 66, 193, 0.2);
-      color: var(--primary-color);
+    /* Prevent Swiper layout shift before JS initialization */
+    .swiper:not(.swiper-initialized) {
+      display: flex;
+      overflow: hidden;
+    }
+
+    .swiper:not(.swiper-initialized) .swiper-wrapper {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+
+    .swiper:not(.swiper-initialized) .swiper-slide {
+      width: 100% !important;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 768px) {
+      .swiper:not(.swiper-initialized) .swiper-slide {
+        width: calc(50% - 10px) !important;
+        margin-right: 20px;
+      }
+    }
+
+    @media (min-width: 992px) {
+      .swiper:not(.swiper-initialized) .swiper-slide {
+        width: calc(33.333% - 16px) !important;
+        margin-right: 24px;
+      }
     }
   </style>
 </head>
@@ -889,7 +1014,7 @@
     <div class="container d-flex justify-content-between align-items-center">
       <!-- Logo -->
       <a class="navbar-brand" href="<?= base_url(); ?>">
-        <img src="<?= base_url('assets/images/logo_ficat.png'); ?>" alt="FITCKET Logo" style="width:100px;height:50px">
+        <img src="<?= base_url('assets/images/logo_ficat.png'); ?>" alt="FITCKET Logo" style="height:50px;width:auto;object-fit:contain">
       </a>
 
       <!-- Mobile & Tablet Right Section -->
@@ -927,6 +1052,13 @@
           <li class="nav-item">
             <a class="nav-link <?= ($segment == 'session_booking' ? 'active' : '') ?>" href="<?= base_url('session_booking'); ?>">Session</a>
           </li>
+
+          <!-- <li class="nav-item">
+            <a class="nav-link <?= ($segment == 'cricket' ? 'active' : '') ?>" href="<?= base_url('cricket'); ?>">
+              Cricket
+            </a>
+          </li> -->
+
           <li class="nav-item">
             <a class="nav-link <?= ($segment == 'about-us' ? 'active' : '') ?>" href="<?= base_url('about-us'); ?>">About Us</a>
           </li>
@@ -955,7 +1087,9 @@
               <ul class="dropdown-menu dropdown-menu-end">
                 <li><a class="dropdown-item" href="<?= base_url('profile'); ?>"><i class="fas fa-user-circle me-2"></i>Profile</a></li>
                 <li><a class="dropdown-item" href="<?= base_url('bookings/' . $this->user['id']); ?>"><i class="fas fa-calendar-check me-2"></i>My Bookings</a></li>
-                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <hr class="dropdown-divider">
+                </li>
                 <li><a class="dropdown-item" href="<?= base_url('logout'); ?>"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
               </ul>
             <?php else: ?>
@@ -982,6 +1116,13 @@
         <li class="nav-item">
           <a class="nav-link" href="<?= base_url(); ?>"><i class="fas fa-home me-2"></i>Home</a>
         </li>
+
+        <!-- <li class="nav-item">
+          <a class="nav-link" href="<?= base_url('cricket'); ?>">
+            <i class="fas fa-baseball-ball me-2"></i>Cricket
+          </a>
+        </li> -->
+
         <li class="nav-item">
           <a class="nav-link" href="<?= base_url('about-us'); ?>"><i class="fas fa-info-circle me-2"></i>About Us</a>
         </li>
@@ -1011,10 +1152,6 @@
       <i class="fas fa-users"></i>
       <span>Providers</span>
     </a>
-    <a href="<?= base_url('pay_to_gym'); ?>" class="<?= ($segment == 'pay_to_gym' ? 'active' : '') ?>">
-      <i class="fas fa-dumbbell"></i>
-      <span>Pay at Gym</span>
-    </a>
     <a href="<?= base_url('services'); ?>" class="<?= ($segment == 'services' ? 'active' : '') ?>">
       <i class="fas fa-cogs"></i>
       <span>Services</span>
@@ -1024,4 +1161,3 @@
       <span>Profile</span>
     </a>
   </div>
-

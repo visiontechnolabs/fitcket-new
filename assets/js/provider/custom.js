@@ -699,7 +699,13 @@ function shareProfile(profileUrl) {
     } else {
         // Fallback for browsers that don't support Web Share API
         navigator.clipboard.writeText(profileUrl).then(() => {
-            alert("Profile link copied to clipboard:\n" + profileUrl);
+            if (typeof Swal !== "undefined") {
+                Swal.fire({
+                    icon: "success",
+                    title: "Copied",
+                    text: "Profile link copied to clipboard."
+                });
+            }
         });
     }
 }
@@ -748,13 +754,13 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 
-  $('#js-example-basic-multiple').select2();({
+  $('#js-example-basic-multiple').select2({
      placeholder: "Select Prefer Languages",
     allowClear: true,
     tags: false,
     width: "100%",
     theme: "bootstrap-5",
-  })
+  });
 });
 $(document).ready(function () {
   $("#offer_form").on("submit", function (e) {

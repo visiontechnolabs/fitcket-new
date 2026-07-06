@@ -84,15 +84,13 @@
 	<title>FITCKET-ADMIN</title>
 
 	<script>
-
-		(function () {
+		(function() {
 
 			var savedTheme = localStorage.getItem('theme') || 'light';
 
 			document.documentElement.setAttribute('data-bs-theme', savedTheme);
 
 		})();
-
 	</script>
 
 </head>
@@ -241,181 +239,297 @@
 
 				<li>
 
-					<a href="<?= base_url('partner'); ?>" class="">
-
-						<div class="parent-icon"><i class="bx bx-user-circle"></i>
-
-						</div>
-
-						<div class="menu-title">Partner</div>
-
-					</a>
-
-
-
-				</li>
-
-
-				<li>
-
 					<a href="javascript:;" class="has-arrow">
 
-						<div class="parent-icon"><i class="bx bx-map"></i>
+						<div class="parent-icon"><i class="bx bx-tv"></i></div>
 
-						</div>
-
-						<div class="menu-title">City</div>
+						<div class="menu-title">FITTV</div>
 
 					</a>
 
 					<ul>
 
-						<li> <a href="<?= base_url('city'); ?>"><i class='bx bx-radio-circle'></i>All City</a>
-
+						<li>
+							<a href="<?= base_url('admin/fittv_category') ?>">
+								<i class='bx bx-radio-circle'></i>View Category
+							</a>
 						</li>
 
-						<li> <a href="<?= base_url('add_city'); ?>"><i class='bx bx-radio-circle'></i>Add City</a>
-
+						<li>
+							<a href="<?= base_url('admin/add_fittv_category') ?>">
+								<i class='bx bx-radio-circle'></i>Add Category
+							</a>
 						</li>
 
+						<li>
+							<a href="<?= base_url('admin/fittv_videos') ?>">
+								<i class='bx bx-radio-circle'></i>View Videos
+							</a>
+						</li>
 
+						<li>
+							<a href="<?= base_url('admin/add_fittv_video') ?>">
+								<i class='bx bx-radio-circle'></i>Add Video
+							</a>
+						</li>
+
+						<li>
+							<a href="<?= base_url('admin/fittv_course_settings') ?>">
+								<i class='bx bx-radio-circle'></i>Course Price
+							</a>
+						</li>
 
 					</ul>
 
 				</li>
+
+
 				<li>
 					<a href="javascript:;" class="has-arrow">
-						<div class="parent-icon"><i class="bx bx-transfer"></i></div>
-						<div class="menu-title">Settlement(Pay Any Gym)</div>
+						<div class="parent-icon"><i class="bx bx-trophy"></i></div>
+						<div class="menu-title">Pool</div>
 					</a>
 					<ul>
 						<li>
-							<a href="<?= base_url('settlement'); ?>">
-								<i class='bx bx-money'></i> Transactions
+							<a href="<?= base_url('admin/pools') ?>">
+								<i class='bx bx-radio-circle'></i>All Pools
 							</a>
 						</li>
 						<li>
-							<a href="<?= base_url('settlement_history'); ?>">
-								<i class='bx bx-history'></i> History
+							<a href="<?= base_url('admin/pool/leaderboard') ?>">
+								<i class='bx bx-radio-circle'></i>Leaderboard
 							</a>
 						</li>
-					</ul>
 				</li>
+			</ul>
+			</li>
 
+			<li>
+				<a href="javascript:;" class="has-arrow">
+					<div class="parent-icon"><i class="bx bx-cricket-ball"></i></div>
+					<div class="menu-title">Cricket</div>
+				</a>
+				<ul>
+					<li>
+						<a href="<?= base_url('admin/cricket_matches') ?>">
+							<i class='bx bx-radio-circle'></i>All Matches
+						</a>
+					</li>
+					<li>
+						<a href="<?= base_url('admin/cricket_matches/create') ?>">
+							<i class='bx bx-radio-circle'></i>Add Match
+						</a>
+					</li>
+					<li>
+						<a href="<?= base_url('admin/cricket_questions') ?>">
+							<i class='bx bx-radio-circle'></i>Add Questions
+						</a>
+					</li>
+				</ul>
+			</li>
 
-				<li class="">
+			<li>
 
-					<a href="<?= base_url('customers'); ?>" aria-expanded="false">
+				<a href="<?= base_url('partner'); ?>" class="">
 
-						<div class="parent-icon"><i class="bx bx-group"></i>
+					<div class="parent-icon"><i class="bx bx-user-circle"></i>
 
-						</div>
+					</div>
 
-						<div class="menu-title">Customers</div>
+					<div class="menu-title">Partner</div>
 
-					</a>
-
-				</li>
-
-				<li class="">
-
-					<a href="<?= base_url('bookings'); ?>" aria-expanded="false">
-
-						<div class="parent-icon"><i class="bx bx-book-bookmark"></i>
-
-						</div>
-
-						<div class="menu-title">Booking</div>
-
-					</a>
-
-				</li>
-
-				<li class="">
-
-					<a href="<?= base_url('admin/payment'); ?>" aria-expanded="false">
-
-						<div class="parent-icon"><i class="bx bx-rupee"></i>
-
-						</div>
-
-						<div class="menu-title">Payment</div>
-
-					</a>
-
-				</li>
-				<li class="">
-
-					<a href="<?= base_url('payment_setting'); ?>" aria-expanded="false">
-
-						<div class="parent-icon"><i class="bx bx-cog"></i>
-
-						</div>
-
-						<div class="menu-title">Payment Setting</div>
-
-					</a>
-
-				</li>
-				<li>
-					<a class="dropdown-item d-flex align-items-center" href="<?= base_url('offer'); ?>">
-						<i class="bx bxs-discount fs-5"></i>
-						<div class="menu-title">Offer</div>
-					</a>
-				</li>
-				<li class="">
-
-					<a href="<?= base_url('inquries'); ?>" aria-expanded="false">
-
-						<div class="parent-icon"><i class="bx bx-message-dots"></i>
-
-						</div>
-
-						<div class="menu-title">Referred Gym</div>
-
-					</a>
-
-				</li>
-
-				<li>
-
-					<a href="javascript:;" class="has-arrow">
-
-						<div class="parent-icon"><i class="bx bx-file"></i></div>
-
-						<div class="menu-title">Pages</div>
-
-					</a>
-
-					<ul>
+				</a>
 
 
 
-						<li> <a href="<?= base_url('privacy_policy'); ?>"><i class='bx bx-radio-circle'></i>Privacy &
-
-								Policy</a>
-
-						</li>
-
-						<li> <a href="<?= base_url('refund_policy'); ?>"><i class='bx bx-radio-circle'></i>Refund
-
-								Policy</a>
-
-						</li>
-
-						<li> <a href="<?= base_url('terms_condition'); ?>"><i class='bx bx-radio-circle'></i>Terms &
-
-								Conditions</a>
-
-						</li>
+			</li>
 
 
+			<li>
 
-					</ul>
+				<a href="javascript:;" class="has-arrow">
 
-				</li>
+					<div class="parent-icon"><i class="bx bx-map"></i>
 
-				<!-- <li class="">
+					</div>
+
+					<div class="menu-title">City</div>
+
+				</a>
+
+				<ul>
+
+					<li> <a href="<?= base_url('city'); ?>"><i class='bx bx-radio-circle'></i>All City</a>
+
+					</li>
+
+					<li> <a href="<?= base_url('add_city'); ?>"><i class='bx bx-radio-circle'></i>Add City</a>
+
+					</li>
+
+
+
+				</ul>
+
+			</li>
+			<li>
+				<a href="javascript:;" class="has-arrow">
+					<div class="parent-icon"><i class="bx bx-transfer"></i></div>
+					<div class="menu-title">Settlement(Pay Any Gym)</div>
+				</a>
+				<ul>
+					<li>
+						<a href="<?= base_url('settlement'); ?>">
+							<i class='bx bx-money'></i> Transactions
+						</a>
+					</li>
+					<li>
+						<a href="<?= base_url('settlement_history'); ?>">
+							<i class='bx bx-history'></i> History
+						</a>
+					</li>
+				</ul>
+			</li>
+
+
+			<li class="">
+
+				<a href="<?= base_url('customers'); ?>" aria-expanded="false">
+
+					<div class="parent-icon"><i class="bx bx-group"></i>
+
+					</div>
+
+					<div class="menu-title">Customers</div>
+
+				</a>
+
+			</li>
+
+			<li class="">
+
+				<a href="<?= base_url('bookings'); ?>" aria-expanded="false">
+
+					<div class="parent-icon"><i class="bx bx-book-bookmark"></i>
+
+					</div>
+
+					<div class="menu-title">Booking</div>
+
+				</a>
+
+			</li>
+
+			<li class="">
+
+				<a href="<?= base_url('admin/payment'); ?>" aria-expanded="false">
+
+					<div class="parent-icon"><i class="bx bx-rupee"></i>
+
+					</div>
+
+					<div class="menu-title">Payment</div>
+
+				</a>
+
+			</li>
+
+			<li class="">
+
+				<a href="<?= base_url('admin/user_wallet'); ?>" aria-expanded="false">
+
+					<div class="parent-icon"><i class="bx bx-wallet"></i>
+
+					</div>
+
+					<div class="menu-title">User Wallet</div>
+
+				</a>
+
+			</li>
+			
+			<li class="">
+
+				<a href="<?= base_url('payment_setting'); ?>" aria-expanded="false">
+
+					<div class="parent-icon"><i class="bx bx-cog"></i>
+
+					</div>
+
+					<div class="menu-title">Payment Setting</div>
+
+				</a>
+
+			</li>
+			<li>
+				<a class="dropdown-item d-flex align-items-center" href="<?= base_url('offer'); ?>">
+					<i class="bx bxs-discount fs-5"></i>
+					<div class="menu-title">Offer</div>
+				</a>
+			</li>
+			<li class="">
+
+				<a href="<?= base_url('inquries'); ?>" aria-expanded="false">
+
+					<div class="parent-icon"><i class="bx bx-message-dots"></i>
+
+					</div>
+
+					<div class="menu-title">Referred Gym</div>
+
+				</a>
+
+			</li>
+			<li>
+				<a href="<?= base_url('admin/host_requests'); ?>">
+					<div class="parent-icon">
+						<i class="bx bx-user-check"></i>
+					</div>
+					<div class="menu-title">Host Requests</div>
+				</a>
+			</li>
+
+			<li>
+
+				<a href="javascript:;" class="has-arrow">
+
+					<div class="parent-icon"><i class="bx bx-file"></i></div>
+
+					<div class="menu-title">Pages</div>
+
+				</a>
+
+				<ul>
+
+
+
+					<li> <a href="<?= base_url('privacy_policy'); ?>"><i class='bx bx-radio-circle'></i>Privacy &
+
+							Policy</a>
+
+					</li>
+
+					<li> <a href="<?= base_url('refund_policy'); ?>"><i class='bx bx-radio-circle'></i>Refund
+
+							Policy</a>
+
+					</li>
+
+					<li> <a href="<?= base_url('terms_condition'); ?>"><i class='bx bx-radio-circle'></i>Terms &
+
+							Conditions</a>
+
+					</li>
+
+
+
+				</ul>
+
+			</li>
+
+
+
+			<!-- <li class="">
 
 							<a href="widgets.html" aria-expanded="false">
 
